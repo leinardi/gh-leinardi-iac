@@ -146,6 +146,11 @@ module "repo_gh_leinardi_iac" {
   description = "OpenTofu-managed GitHub repositories, templates, and rulesets for the leinardi account"
   topics      = ["opentofu", "automation"]
 
+  # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
+  # succeeded; it runs on every pull request, push to main and dispatch (if: always()), so it is
+  # the only check to require.
+  default_branch_required_checks = ["ci-result"]
+
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
