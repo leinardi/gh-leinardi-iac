@@ -259,8 +259,21 @@ module "repo_gotilert" {
 
   repo_name   = "gotilert"
   description = "A small Gotify-compatible HTTP shim that forwards messages to Alertmanager."
-  topics      = ["alertmanager", "gotify", "monitoring"]
+  topics      = ["alertmanager", "gotify", "monitoring", "rust"]
   template    = local.default_template
+
+  # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
+  # succeeded; it runs with `if: always()` on every pull request, push to main and dispatch, so it
+  # always reports. The reviewdog jobs are pull_request-only and must not be required.
+  default_branch_required_checks = ["ci-result"]
+
+  # release.yaml's publishing jobs run in this environment, which an earlier release run created
+  # (imported into the state). The release is dispatched by hand with no reviewers, so its one rule
+  # is that only main may deploy to it: the workflow's guard job is the first line, this the one a
+  # changed workflow on another branch cannot remove.
+  environments = {
+    release = { deployment_branches = ["main"] }
+  }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
