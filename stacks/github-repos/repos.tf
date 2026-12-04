@@ -77,6 +77,13 @@ module "repo_bitgauge" {
   description = "Self-hosted, browser-based network speed test for LAN, homelab and VPN links."
   topics      = ["speedtest", "network", "bandwidth", "bufferbloat", "self-hosted", "homelab", "rust", "vue"]
 
+  homepage_url = "https://leinardi.github.io/bitgauge/"
+
+  # The docs site: .github/workflows/docs.yaml builds it with Zensical and deploys it with
+  # actions/deploy-pages, so Pages publishes from GitHub Actions. The URL matches site_url in
+  # zensical.toml.
+  pages = {}
+
   auto_init        = false
   license_template = null
 
@@ -88,8 +95,12 @@ module "repo_bitgauge" {
   # image from this environment. The release is dispatched by hand with no reviewers, so its one
   # rule is that only main may deploy to it: the workflow's guard job is the first line, this the
   # one a changed workflow on another branch cannot remove.
+  #
+  # docs.yaml's deploy job runs in github-pages, which GitHub created on the first deploy attempt
+  # (imported into the state): only main may deploy to it.
   environments = {
-    release = { deployment_branches = ["main"] }
+    "github-pages" = { deployment_branches = ["main"] }
+    release        = { deployment_branches = ["main"] }
   }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
