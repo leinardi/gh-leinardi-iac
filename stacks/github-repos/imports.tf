@@ -23,5 +23,13 @@
 # import blocks for resources created outside OpenTofu (by hand, or by GitHub itself, such as the
 # github-pages environment Pages creates), one comment each saying why. Delete a block once its
 # import has been applied: an import is skipped while its address is in the state.
+
+# One-off import: gotilert's release environment was created by GitHub on the first release.yaml
+# run, with no deployment branch policy: OpenTofu creates the "main" policy.
 #
-# None pending.
+# Delete this block once the import has been applied.
+
+import {
+  to = module.repo_gotilert.module.environments.github_repository_environment.this["release"]
+  id = "gotilert:release"
+}
