@@ -20,6 +20,17 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+# Each repository as GitHub has it now. security_and_analysis below needs the live visibility: the
+# provider sends security_and_analysis in its first repository update and the visibility change in
+# a later one, so in an apply that makes a repository public, GitHub would get the secret scanning
+# settings while the repository is still private, and reject them. A repository that does not
+# exist yet reads as an empty visibility rather than an error.
+data "github_repository" "current" {
+  for_each = var.repos
+
+  name = each.value.name
+}
+
 resource "github_repository" "this" {
   for_each = var.repos
 
@@ -84,8 +95,14 @@ resource "github_repository" "this" {
   # both on only for a repository created public, so one made public later keeps them off until
   # they are set. A private repository rejects them without Advanced Security, and an archived one
   # is read-only. Leaving the block out leaves the settings unmanaged rather than turning them off.
+  # The block also waits until the repository is public on GitHub (data.github_repository.current):
+  # the apply that makes a repository public, or creates one, leaves it out, and the next adds it.
   dynamic "security_and_analysis" {
-    for_each = each.value.visibility == "public" && !coalesce(each.value.archived, false) ? [1] : []
+    for_each = (
+      each.value.visibility == "public"
+      && !coalesce(each.value.archived, false)
+      && data.github_repository.current[each.key].visibility == "public"
+    ) ? [1] : []
 
     content {
       secret_scanning {
