@@ -80,6 +80,23 @@ resource "github_repository" "this" {
     }
   }
 
+  # Secret scanning and its push protection on every public, unarchived repository. GitHub turns
+  # both on only for a repository created public, so one made public later keeps them off until
+  # they are set. A private repository rejects them without Advanced Security, and an archived one
+  # is read-only. Leaving the block out leaves the settings unmanaged rather than turning them off.
+  dynamic "security_and_analysis" {
+    for_each = each.value.visibility == "public" && !coalesce(each.value.archived, false) ? [1] : []
+
+    content {
+      secret_scanning {
+        status = "enabled"
+      }
+      secret_scanning_push_protection {
+        status = "enabled"
+      }
+    }
+  }
+
   lifecycle {
     ignore_changes = [template]
   }
