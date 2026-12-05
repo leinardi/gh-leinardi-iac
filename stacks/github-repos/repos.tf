@@ -119,9 +119,35 @@ module "repo_ddwrt_r7000" {
 module "repo_runhold" {
   source = "../../modules/github-repo-stack"
 
-  repo_name  = "runhold"
-  visibility = "private"
-  template   = local.default_template
+  repo_name   = "runhold"
+  description = "An IaC-safe runtime console for Docker Swarm and Compose: observe runtime state and intervene safely, without touching declared deployment intent."
+  topics      = ["docker-swarm", "docker-compose", "docker", "operations", "rust", "vue"]
+  template    = local.default_template
+
+  homepage_url = "https://leinardi.github.io/runhold/"
+
+  # The docs site: .github/workflows/docs.yaml builds it with Zensical and deploys it with
+  # actions/deploy-pages, so Pages publishes from GitHub Actions. The URL matches site_url in
+  # zensical.toml.
+  pages = {}
+
+  # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
+  # succeeded; it runs with `if: always()` on every pull request, push to main and dispatch, so it
+  # always reports. integration (.github/workflows/integration.yaml) is that workflow's one job,
+  # which the release also gates on. Neither workflow filters its triggers by path: a pull request
+  # that changes only documentation or the web UI skips the heavy work inside the jobs, so both
+  # checks still report. The reviewdog jobs are pull_request-only and must not be required.
+  default_branch_required_checks = ["ci-result", "integration"]
+
+  # release.yaml's release job runs in this environment. The release is dispatched by hand with no
+  # reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is the
+  # first line, this the one a changed workflow on another branch cannot remove.
+  #
+  # docs.yaml's deploy job runs in github-pages: only main may deploy to it.
+  environments = {
+    "github-pages" = { deployment_branches = ["main"] }
+    release        = { deployment_branches = ["main"] }
+  }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
