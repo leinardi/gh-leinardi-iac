@@ -33,3 +33,13 @@ import {
   to = module.repo_gotilert.module.environments.github_repository_environment.this["release"]
   id = "gotilert:release"
 }
+
+# One-off import: the gst repository exists (a former mirror of gitlab.com/leinardi/gst), so
+# repo_gst adopts it instead of creating it.
+#
+# Delete this block once the import has been applied.
+
+import {
+  to = module.repo_gst.module.repo.github_repository.this["gst"]
+  id = "gst"
+}
