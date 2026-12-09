@@ -315,6 +315,37 @@ module "repo_gotilert" {
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
+module "repo_gst" {
+  source = "../../modules/github-repo-stack"
+
+  repo_name   = "gst"
+  description = "Stress-test the processor and the memory of a Linux machine, watch it, and get a verdict."
+  topics      = ["stress-test", "cpu", "memory", "hardware", "linux", "gtk", "libadwaita", "rust", "flatpak", "flathub"]
+
+  # Imported (imports.tf): the repository already exists, was formerly a mirror of
+  # gitlab.com/leinardi/gst, and is licensed GPL-3.0-or-later.
+  auto_init        = false
+  license_template = null
+
+  # Until the rewrite lands (1.0.0, gst's M8) the default branch is the legacy master, whose ci.yaml
+  # is a dispatch-only stub: a required check there would never report on a pull request, so master
+  # requires none. The trunk is rust-rewrite, protected like a default branch. ci-result always
+  # reports on it: ci.yaml runs on every pull request and on workflow_dispatch, and its ci-result
+  # job is `if: always()`, so the release bump pull request (opened with GITHUB_TOKEN, CI
+  # dispatched on its branch) gets it too. At M8 the trunk becomes main, the default branch: the
+  # check moves to default_branch_required_checks and this entry goes, as for gx52.
+  extra_protected_branches = {
+    "rust-rewrite" = { required_checks = ["ci-result"] }
+  }
+
+  # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
+  # the release holds no secret, as the Flathub pull request is opened with the maintainer's own gh
+  # login (gst docs/internal/release.md, "The Flathub pull requests").
+  actions_can_create_pull_requests = true
+
+  enable_rulesets_on_private = var.enable_rulesets_on_private
+}
+
 module "repo_gtk_rs_skills" {
   source = "../../modules/github-repo-stack"
 
