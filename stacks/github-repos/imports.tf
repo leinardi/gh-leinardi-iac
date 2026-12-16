@@ -33,13 +33,3 @@ import {
   to = module.repo_gotilert.module.environments.github_repository_environment.this["release"]
   id = "gotilert:release"
 }
-
-# One-off import: the cautes repository exists (leinardi/gst renamed on the web, a former mirror
-# of gitlab.com/leinardi/gst), so repo_cautes adopts it instead of creating it.
-#
-# Delete this block once the import has been applied.
-
-import {
-  to = module.repo_cautes.module.repo.github_repository.this["cautes"]
-  id = "cautes"
-}
