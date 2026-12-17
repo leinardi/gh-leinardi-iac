@@ -33,18 +33,3 @@ import {
   to = module.repo_gotilert.module.environments.github_repository_environment.this["release"]
   id = "gotilert:release"
 }
-
-# One-off import: cautes' github-pages environment and its "main" branch policy (id 71426618) were
-# created by GitHub when Pages was enabled.
-#
-# Delete these blocks once the import has been applied.
-
-import {
-  to = module.repo_cautes.module.environments.github_repository_environment.this["github-pages"]
-  id = "cautes:github-pages"
-}
-
-import {
-  to = module.repo_cautes.module.environments.github_repository_environment_deployment_policy.this["github-pages/branch/main"]
-  id = "cautes:github-pages:71426618"
-}
