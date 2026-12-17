@@ -126,9 +126,11 @@ module "repo_cautes" {
   # reports on it: ci.yaml runs on every pull request and on workflow_dispatch, and its ci-result
   # job is `if: always()`, so the release bump pull request (opened with GITHUB_TOKEN, CI
   # dispatched on its branch) gets it too. At M8 the trunk becomes main, the default branch: the
-  # check moves to default_branch_required_checks and this entry goes, as for gx52.
+  # check moves to default_branch_required_checks and this entry goes, as for gx52. main is
+  # protected the same way before rust-rewrite is renamed to it, so it is never unprotected.
   extra_protected_branches = {
     "rust-rewrite" = { required_checks = ["ci-result"] }
+    "main"         = { required_checks = ["ci-result"] }
   }
 
   # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
