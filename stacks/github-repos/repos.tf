@@ -138,6 +138,12 @@ module "repo_cautes" {
   # login (cautes docs/internal/release.md, "The Flathub pull requests").
   actions_can_create_pull_requests = true
 
+  # docs.yaml's deploy job runs in github-pages, which GitHub created when Pages was enabled: only
+  # main may deploy to it (imported in imports.tf).
+  environments = {
+    "github-pages" = { deployment_branches = ["main"] }
+  }
+
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
