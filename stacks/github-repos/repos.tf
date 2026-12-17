@@ -113,6 +113,13 @@ module "repo_cautes" {
   description = "Stress-test the processor and the memory of a Linux machine, watch it, and get a verdict."
   topics      = ["stress-test", "cpu", "memory", "hardware", "linux", "gtk", "libadwaita", "rust", "flatpak", "flathub"]
 
+  homepage_url = "https://leinardi.github.io/cautes/"
+
+  # The docs site: .github/workflows/docs.yaml builds it with Zensical and deploys it with
+  # actions/deploy-pages, so Pages publishes from GitHub Actions. The URL matches site_url in
+  # zensical.toml.
+  pages = {}
+
   # Imported (imports.tf): the repository already exists and is licensed GPL-3.0-or-later. It was
   # leinardi/gst, renamed on the web before the import (the application is renamed Cautes at
   # 1.0.0), and a mirror of gitlab.com/leinardi/gst before that. GitHub redirects the old name, so
@@ -120,18 +127,11 @@ module "repo_cautes" {
   auto_init        = false
   license_template = null
 
-  # Until the rewrite lands (1.0.0, the rewrite's M8) the default branch is the legacy master, whose ci.yaml
-  # is a dispatch-only stub: a required check there would never report on a pull request, so master
-  # requires none. The trunk is rust-rewrite, protected like a default branch. ci-result always
-  # reports on it: ci.yaml runs on every pull request and on workflow_dispatch, and its ci-result
-  # job is `if: always()`, so the release bump pull request (opened with GITHUB_TOKEN, CI
-  # dispatched on its branch) gets it too. At M8 the trunk becomes main, the default branch: the
-  # check moves to default_branch_required_checks and this entry goes, as for gx52. main is
-  # protected the same way before rust-rewrite is renamed to it, so it is never unprotected.
-  extra_protected_branches = {
-    "rust-rewrite" = { required_checks = ["ci-result"] }
-    "main"         = { required_checks = ["ci-result"] }
-  }
+  # The trunk is main, the default branch (the rewrite's rust-rewrite, renamed at M8; the legacy
+  # master goes). ci-result always reports on it: ci.yaml runs on every pull request and on
+  # workflow_dispatch, and its ci-result job is `if: always()`, so the release bump pull request
+  # (opened with GITHUB_TOKEN, CI dispatched on its branch) gets it too.
+  default_branch_required_checks = ["ci-result"]
 
   # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
   # the release holds no secret, as the Flathub pull request is opened with the maintainer's own gh
