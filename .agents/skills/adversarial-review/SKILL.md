@@ -80,7 +80,7 @@ only safe if every module call agrees.
 - A fetched `.mk/*.mk` file edited by hand is lost on the next `make mk-common-update`; new targets
   go in a local `.mk/*.mk` listed in `MK_LOCAL_FILES`.
 - A new `.tf`, shell or Python script, Makefile or local `.mk` file carries the MIT header with the
-  year of its first commit (`scripts/check-license-headers.sh`); the make-common files and
+  year of its first commit (`.license-headers.conf`); the make-common files and
   `scripts/bootstrap-mk-common.sh` keep make-common's own header and are exempt.
 
 ### Workflows
@@ -117,7 +117,7 @@ footer that the commit does not explain.
   template repository, a value that is `null` versus omitted.
 - **Contract drift:** README, `AGENTS.md`, `SECURITY.md` and the module READMEs still describe what
   the configuration does.
-- **A check that can no longer fail:** `scripts/check-license-headers.sh`, the `ci-result` job and
+- **A check that can no longer fail:** the `check-license-headers` hook, the `ci-result` job and
   the `pre-commit-all` step that fails on a modified file guard claims nothing else checks. Break
   the guarded thing once (strip the header from a `.tf` file, let a needed job be skipped or
   cancelled, make a hook rewrite a file) and see whether the check still fails, and names the file

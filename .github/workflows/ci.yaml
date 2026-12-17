@@ -10,8 +10,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}"
-  cancel-in-progress: true
+  # A pull request's runs share one group per branch, so a newer push cancels the older run. Every
+  # other run (a push to main, a dispatch) gets a group of its own: GitHub keeps only one pending
+  # run per group, so a shared group would let a newer push replace a queued run, and every main
+  # commit must keep its own ci-result.
+  group: "${{ github.workflow }} @ ${{ github.event_name == 'pull_request' && github.event.pull_request.head.label || github.run_id }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Every job reads the repository and nothing else, unless it says otherwise below.
 permissions:
@@ -29,10 +33,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # An exact release, the one pre-commit-warmup.yaml names: the version is part of the cache key.
       - name: Set up Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.x"
+          python-version: "3.15.3"
 
       - name: Install pre-commit
         run: pip install --no-cache-dir pre-commit==4.6.2
@@ -79,7 +85,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit|${{ runner.os }}|${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit|${{ runner.os }}|${{ steps.python.outputs.python-version }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run every pre-commit hook on every file
         run: pre-commit run --all-files --show-diff-on-failure
@@ -116,6 +122,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   pre-commit-hooks:
@@ -138,6 +145,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   markdownlint:
@@ -160,6 +168,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   mypy:
@@ -182,6 +191,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   ruff:
@@ -204,6 +214,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   shellcheck:
@@ -226,6 +237,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   tofu-docs:
@@ -248,6 +260,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   tofu-fmt:
@@ -270,6 +283,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   tofu-tflint:
@@ -292,6 +306,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   tofu-trivy:
@@ -314,6 +329,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   yamllint:
@@ -336,6 +352,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   conventional-commits:
@@ -358,6 +375,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
 
   # The one check a ruleset needs to require: GitHub counts a skipped required job as passing, so this
   # job runs always and decides. On a pull request every needed job must succeed; on a push or a

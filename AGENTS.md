@@ -48,7 +48,7 @@ symlink to the root one, so the targets also work from the stack directory.
 | `modules/github-repo-stack/` | wrapper module: defaults plus the five modules below |
 | `modules/github-{repositories,labels,actions-variables,environments,rulesets}/` | generic modules, one resource family each |
 | `scripts/r2_login.py`, `scripts/bw_fields.py` | `make login`: Bitwarden item to temporary R2 credentials |
-| `scripts/check-license-headers.sh` | the MIT license header check, run as a pre-commit hook |
+| `.license-headers.conf` | which files carry the MIT license header, read by the `check-license-headers` hook |
 | `.github/workflows/ci.yaml` | `pre-commit-all` and `ci-result` on pull requests and pushes to `main`; the reviewdog jobs and `conventional-commits` on pull requests |
 | `.github/workflows/pre-commit-warmup.yaml` | refreshes the pre-commit cache on `main` when the hook config changes and weekly, pruning older entries |
 | `.agents/skills/` | project skills; `.claude/skills` is a symlink to it |
@@ -77,9 +77,9 @@ symlink to the root one, so the targets also work from the stack directory.
   repository removed from the config instead of deleting it.
 - **Every code file carries the MIT header**: `.tf`, shell and Python scripts, the Makefile and the
   local `.mk` files, with the year of the file's first commit. Copy it from any `.tf` file (IntelliJ:
-  the MIT copyright profile). `scripts/check-license-headers.sh`, an always-run pre-commit hook,
-  fails on a governed file without it; the make-common files and the bootstrap script carry
-  make-common's own header and are exempt.
+  the MIT copyright profile). `leinardi/make-common`'s `check-license-headers`, an always-run
+  pre-commit hook configured in `.license-headers.conf`, fails on a governed file without it; the
+  make-common files and the bootstrap script carry make-common's own header and are exempt.
 - Pin every action and reusable workflow by full commit SHA, with the version in a trailing comment
   (`@<sha> # vX.Y.Z`); give every workflow a top-level `permissions: contents: read` and widen it
   only on the job that needs more; pass `${{ }}` expressions into `run:` scripts through `env:`;
@@ -106,7 +106,7 @@ Run before calling an edit done. `make check` (every hook over every file, the s
 | `stacks/**`, `modules/**` | `make check`; `make tofu-plan` (needs `make login` and `gh auth login`), read every destroy, replace and label deletion |
 | `modules/*/variables.tf` | `make check` regenerates the module README; commit it with the change |
 | `scripts/*.py` | `make check` (ruff, mypy) |
-| `scripts/check-license-headers.sh` | `make check` (shellcheck and the hook itself); strip one governed file's header and confirm the check names it |
+| `.license-headers.conf` | `make check`; strip one governed file's header and confirm the check names it |
 | `.github/workflows/**` | `pre-commit run actionlint --all-files`; reason through each trigger: pull request, push, dispatch, schedule |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/login.mk` | `make check`, `make help` |
 | `*.md` | `make check` (markdownlint: prose wraps at 100 columns, tables, code and headings exempt) |
