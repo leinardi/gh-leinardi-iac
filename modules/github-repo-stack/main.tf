@@ -117,7 +117,6 @@ module "rulesets" {
   immutable_tags_ruleset_enabled     = var.immutable_tags_ruleset_enabled
   default_branch_required_checks     = var.default_branch_required_checks
   default_branch_required_app_checks = var.default_branch_required_app_checks
-  default_branch_required_approvals  = var.default_branch_required_approvals
   extra_protected_branches           = var.extra_protected_branches
   bypass_actors                      = var.default_branch_bypass_actors
 

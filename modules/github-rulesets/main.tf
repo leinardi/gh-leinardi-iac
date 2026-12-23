@@ -54,10 +54,10 @@ resource "github_repository_ruleset" "default_branch_protection" {
     required_linear_history = false
 
     pull_request {
-      required_approving_review_count = var.default_branch_required_approvals
+      required_approving_review_count = 1
       dismiss_stale_reviews_on_push   = true
       require_code_owner_review       = true
-      require_last_push_approval      = var.default_branch_required_approvals > 0
+      require_last_push_approval      = true
     }
 
     dynamic "required_status_checks" {
@@ -86,7 +86,7 @@ resource "github_repository_ruleset" "default_branch_protection" {
 }
 
 # The same rules as default_branch_protection, on a named branch: keep the two rules blocks equal,
-# except for the number of approvals and the checks of one App, which only the default branch has.
+# except for the checks of one App, which only the default branch can require.
 resource "github_repository_ruleset" "extra_branch_protection" {
   for_each = var.enabled ? var.extra_protected_branches : {}
 
