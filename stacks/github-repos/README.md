@@ -21,6 +21,8 @@
 | Name | Source | Version |
 | ---- | ------ | ------- |
 | <a name="module_repo_adversarial_review_loop"></a> [repo\_adversarial\_review\_loop](#module\_repo\_adversarial\_review\_loop) | ../../modules/github-repo-stack | n/a |
+| <a name="module_repo_ai_code_review"></a> [repo\_ai\_code\_review](#module\_repo\_ai\_code\_review) | ../../modules/github-repo-stack | n/a |
+| <a name="module_repo_ai_code_review_sandbox"></a> [repo\_ai\_code\_review\_sandbox](#module\_repo\_ai\_code\_review\_sandbox) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_awtrix_controller"></a> [repo\_awtrix\_controller](#module\_repo\_awtrix\_controller) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_bitgauge"></a> [repo\_bitgauge](#module\_repo\_bitgauge) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_cautes"></a> [repo\_cautes](#module\_repo\_cautes) | ../../modules/github-repo-stack | n/a |
