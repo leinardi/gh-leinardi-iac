@@ -50,6 +50,35 @@ module "repo_adversarial_review_loop" {
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
+module "repo_ai_code_review" {
+  source = "../../modules/github-repo-stack"
+
+  repo_name   = "ai-code-review"
+  description = "GitHub Action that reviews pull requests with Claude: incremental rounds, inline findings and approvals, built on anthropics/claude-code-action."
+  topics      = ["github-actions", "code-review", "claude", "claude-code", "pull-requests", "reusable-workflows"]
+  template    = local.default_template
+
+  # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
+  # succeeded; it runs with `if: always()` on every pull request, push to main and dispatch, so it
+  # always reports. The reviewdog jobs are pull_request-only and must not be required.
+  default_branch_required_checks = ["ci-result"]
+
+  enable_rulesets_on_private = var.enable_rulesets_on_private
+}
+
+# Where ai-code-review is tried before any real repository uses it: test pull requests, forks and
+# Dependabot runs. Public, because GitHub's fork rules differ on a private repository. It keeps the
+# standard rulesets, to show whether the reviewer's approval satisfies them, but requires no check.
+module "repo_ai_code_review_sandbox" {
+  source = "../../modules/github-repo-stack"
+
+  repo_name   = "ai-code-review-sandbox"
+  description = "Test pull requests for leinardi/ai-code-review. Nothing here is meant to be used."
+  topics      = ["github-actions", "sandbox"]
+
+  enable_rulesets_on_private = var.enable_rulesets_on_private
+}
+
 module "repo_awtrix_controller" {
   source = "../../modules/github-repo-stack"
 
