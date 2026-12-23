@@ -46,8 +46,6 @@ variable "default_branch_required_checks" {
   default = []
 }
 
-
-
 variable "default_branch_required_app_checks" {
   type        = map(number)
   default     = {}
