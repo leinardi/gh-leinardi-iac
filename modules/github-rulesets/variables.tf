@@ -46,20 +46,7 @@ variable "default_branch_required_checks" {
   default = []
 }
 
-variable "default_branch_required_approvals" {
-  type        = number
-  default     = 1
-  description = <<EOT
-Approving reviews a pull request to the default branch needs. With 0, nobody has to approve the last
-push either, so a required check is what gates a pull request of the code owner. The code owner still
-has to approve everybody else's, bots included.
-EOT
 
-  validation {
-    condition     = contains(range(0, 11), var.default_branch_required_approvals)
-    error_message = "default_branch_required_approvals must be a whole number from 0 to 10."
-  }
-}
 
 variable "default_branch_required_app_checks" {
   type        = map(number)

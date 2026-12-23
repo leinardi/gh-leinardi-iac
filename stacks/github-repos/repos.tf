@@ -63,6 +63,10 @@ module "repo_ai_code_review" {
   # always reports. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
 
+  # The review of every pull request, from the App leinardi-ai-review-public (6367535) and nobody else.
+  # It reports once ai-review.yaml has approve switched on: apply this after that.
+  default_branch_required_app_checks = { "ai-code-review (main)" = 6367535 }
+
   # For the caller that will make it review its own pull requests.
   pull_request_target_workflows = [".github/workflows/ai-review.yaml"]
 
@@ -87,10 +91,7 @@ module "repo_ai_code_review_sandbox" {
   ]
 
   # The reviewer approves only where its own check is required too, from its App and nobody else. 6363243
-  # is the App leinardi-ai-code-review. GitHub does not count the approval of an App that cannot write
-  # to the repository, so no approval is required and the check decides. The probe reports on every
-  # pull request.
-  default_branch_required_approvals  = 0
+  # is the App leinardi-ai-code-review. The probe reports on every pull request.
   default_branch_required_checks     = ["context (pull_request)"]
   default_branch_required_app_checks = { "ai-code-review (main)" = 6363243 }
 
