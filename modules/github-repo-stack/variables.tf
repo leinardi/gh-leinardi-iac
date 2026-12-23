@@ -20,7 +20,6 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-
 variable "repo_name" {
   type        = string
   description = "Repository name"
@@ -411,8 +410,6 @@ variable "default_branch_required_checks" {
   type    = list(string)
   default = []
 }
-
-
 
 variable "default_branch_required_app_checks" {
   type        = map(number)
