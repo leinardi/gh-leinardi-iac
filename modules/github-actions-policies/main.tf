@@ -40,16 +40,18 @@ locals {
   }
 }
 
-# An Actions policy, set through the REST API because the provider has no resource for it yet.
+# An Actions policy, set through the REST API because the provider has no resource for it yet. gh
+# authenticates as the provider does locally (gh auth login, or GITHUB_TOKEN).
 #
-# The script runs when the resource is created and when it is destroyed. A changed value replaces the
-# resource: the old policy is deleted and the new one created. It does not detect a change made in the
-# GitHub UI; `tofu apply -replace` on this resource re-applies the wanted state. gh authenticates as
-# the provider does locally (gh auth login, or GITHUB_TOKEN).
+# Two resources, so that a changed policy is updated in place and never deleted on the way, and so
+# that the policy is still deleted after an apply that failed halfway: OpenTofu skips the destroy
+# provisioner of the resource whose own creation failed.
+
+# Deletes the policy when it is no longer wanted, or when the repository or its name changes.
 #
 # OpenTofu runs a destroy provisioner only while its block is still in the configuration. To remove
 # the policy of a repository whose whole module block goes away, empty its list and apply first.
-resource "terraform_data" "policy" {
+resource "terraform_data" "cleanup" {
   # A destroy provisioner can only read the resource itself.
   input = {
     full_name = var.full_name
@@ -58,16 +60,7 @@ resource "terraform_data" "policy" {
 
   triggers_replace = {
     full_name = var.full_name
-    policy    = jsonencode(local.policy)
-  }
-
-  provisioner "local-exec" {
-    command = "${path.module}/policy.sh set"
-    environment = {
-      FULL_NAME = var.full_name
-      NAME      = var.name
-      POLICY    = jsonencode(local.policy)
-    }
+    name      = var.name
   }
 
   provisioner "local-exec" {
@@ -76,6 +69,24 @@ resource "terraform_data" "policy" {
     environment = {
       FULL_NAME = self.input.full_name
       NAME      = self.input.name
+    }
+  }
+}
+
+# Creates or updates the policy, again whenever a value changes. It does not detect a change made in
+# the GitHub UI; `tofu apply -replace` on this resource re-applies the wanted state.
+resource "terraform_data" "policy" {
+  triggers_replace = {
+    cleanup = terraform_data.cleanup.id
+    policy  = jsonencode(local.policy)
+  }
+
+  provisioner "local-exec" {
+    command = "${path.module}/policy.sh set"
+    environment = {
+      FULL_NAME = var.full_name
+      NAME      = var.name
+      POLICY    = jsonencode(local.policy)
     }
   }
 }

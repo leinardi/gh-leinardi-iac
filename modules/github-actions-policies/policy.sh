@@ -31,12 +31,21 @@ set -euo pipefail
 
 policies="repos/${FULL_NAME}/actions/policies"
 
+is_gone() {
+  local answer
+  ! answer="$(gh api "repos/${FULL_NAME}" --silent 2>&1)" && [[ "${answer}" == *"HTTP 404"* ]]
+}
+
 # Every step names its failure: bash ignores "set -e" in a function whose result is tested.
 apply() {
   local ids id
+  # Without the parents: a policy of an organization can have the same name and is not ours.
   # jq reads the name from the environment, so no character in it needs quoting.
-  if ! ids="$(gh api --paginate "${policies}" --jq '.policies[] | select(.name == env.NAME) | .id' 2>&1)"; then
-    [[ "$1" == delete && "${ids}" == *"HTTP 404"* ]] && return 0
+  if ! ids="$(gh api --paginate "${policies}?has_parents=false" --jq '.policies[] | select(.name == env.NAME) | .id' 2>&1)"; then
+    # A 404 can also mean that the token may not see policies. Then the repository still answers.
+    if [[ "$1" == delete && "${ids}" == *"HTTP 404"* ]] && is_gone; then
+      return 0
+    fi
     echo "${ids}" >&2
     return 1
   fi

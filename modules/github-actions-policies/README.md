@@ -22,6 +22,7 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
+| [terraform_data.cleanup](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.policy](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
 ## Inputs
