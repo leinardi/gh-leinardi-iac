@@ -45,8 +45,8 @@ symlink to the root one, so the targets also work from the stack directory.
 | `stacks/github-repos/moved.tf` | `moved` blocks for renames still to be applied |
 | `stacks/github-repos/imports.tf` | `import` blocks for resources created by hand, still to be applied |
 | `stacks/github-repos/.trivyignore` | accepted Trivy findings for the stack, each with a reason |
-| `modules/github-repo-stack/` | wrapper module: defaults plus the five modules below |
-| `modules/github-{repositories,labels,actions-variables,environments,rulesets}/` | generic modules, one resource family each |
+| `modules/github-repo-stack/` | wrapper module: defaults plus the six modules below |
+| `modules/github-{repositories,labels,actions-variables,actions-policies,environments,rulesets}/` | generic modules, one resource family each |
 | `scripts/r2_login.py`, `scripts/bw_fields.py` | `make login`: Bitwarden item to temporary R2 credentials |
 | `.license-headers.conf` | which files carry the MIT license header, read by the `check-license-headers` hook |
 | `.github/workflows/ci.yaml` | `pre-commit-all` and `ci-result` on pull requests and pushes to `main`; the reviewdog jobs and `conventional-commits` on pull requests |

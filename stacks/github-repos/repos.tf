@@ -63,6 +63,9 @@ module "repo_ai_code_review" {
   # always reports. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
 
+  # For the caller that will make it review its own pull requests.
+  pull_request_target_workflows = [".github/workflows/ai-review.yaml"]
+
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
@@ -75,6 +78,13 @@ module "repo_ai_code_review_sandbox" {
   repo_name   = "ai-code-review-sandbox"
   description = "Test pull requests for leinardi/ai-code-review. Nothing here is meant to be used."
   topics      = ["github-actions", "sandbox"]
+
+  # The callers of the reviewer, and the probe that reports what each kind of run can see.
+  pull_request_target_workflows = [
+    ".github/workflows/context-probe.yaml",
+    ".github/workflows/ai-review.yaml",
+    ".github/workflows/ai-review-minimal.yaml",
+  ]
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
