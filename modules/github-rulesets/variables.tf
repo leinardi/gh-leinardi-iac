@@ -46,6 +46,35 @@ variable "default_branch_required_checks" {
   default = []
 }
 
+variable "default_branch_required_approvals" {
+  type        = number
+  default     = 1
+  description = <<EOT
+Approving reviews a pull request to the default branch needs. With 0, nobody has to approve the last
+push either, so a required check is what gates a pull request of the code owner. The code owner still
+has to approve everybody else's, bots included.
+EOT
+
+  validation {
+    condition     = contains(range(0, 11), var.default_branch_required_approvals)
+    error_message = "default_branch_required_approvals must be a whole number from 0 to 10."
+  }
+}
+
+variable "default_branch_required_app_checks" {
+  type        = map(number)
+  default     = {}
+  description = <<EOT
+Checks the default branch requires from one GitHub App only, keyed by check name, with the App's ID
+(not its client ID) as value. For a check that any workflow could otherwise report under the same name.
+EOT
+
+  validation {
+    condition     = length(setintersection(keys(var.default_branch_required_app_checks), var.default_branch_required_checks)) == 0
+    error_message = "A check is either in default_branch_required_checks or in default_branch_required_app_checks."
+  }
+}
+
 variable "extra_protected_branches" {
   type = map(object({
     required_checks = optional(list(string), [])

@@ -71,7 +71,7 @@ module "repo_ai_code_review" {
 
 # Where ai-code-review is tried before any real repository uses it: test pull requests, forks and
 # Dependabot runs. Public, because GitHub's fork rules differ on a private repository. It keeps the
-# standard rulesets, to show whether the reviewer's approval satisfies them, but requires no check.
+# standard rulesets, to show whether the reviewer's approval satisfies them.
 module "repo_ai_code_review_sandbox" {
   source = "../../modules/github-repo-stack"
 
@@ -85,6 +85,14 @@ module "repo_ai_code_review_sandbox" {
     ".github/workflows/ai-review.yaml",
     ".github/workflows/ai-review-minimal.yaml",
   ]
+
+  # The reviewer approves only where its own check is required too, from its App and nobody else. 6363243
+  # is the App leinardi-ai-code-review. GitHub does not count the approval of an App that cannot write
+  # to the repository, so no approval is required and the check decides. The probe reports on every
+  # pull request.
+  default_branch_required_approvals  = 0
+  default_branch_required_checks     = ["context (pull_request)"]
+  default_branch_required_app_checks = { "ai-code-review (main)" = 6363243 }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }

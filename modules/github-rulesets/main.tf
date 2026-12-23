@@ -21,7 +21,7 @@
 # SOFTWARE.
 
 locals {
-  required_checks_enabled = length(var.default_branch_required_checks) > 0
+  required_checks_enabled = length(var.default_branch_required_checks) + length(var.default_branch_required_app_checks) > 0
 }
 
 resource "github_repository_ruleset" "default_branch_protection" {
@@ -54,10 +54,10 @@ resource "github_repository_ruleset" "default_branch_protection" {
     required_linear_history = false
 
     pull_request {
-      required_approving_review_count = 1
+      required_approving_review_count = var.default_branch_required_approvals
       dismiss_stale_reviews_on_push   = true
       require_code_owner_review       = true
-      require_last_push_approval      = true
+      require_last_push_approval      = var.default_branch_required_approvals > 0
     }
 
     dynamic "required_status_checks" {
@@ -70,6 +70,14 @@ resource "github_repository_ruleset" "default_branch_protection" {
           }
         }
 
+        dynamic "required_check" {
+          for_each = var.default_branch_required_app_checks
+          content {
+            context        = required_check.key
+            integration_id = required_check.value
+          }
+        }
+
         strict_required_status_checks_policy = true
         do_not_enforce_on_create             = true
       }
@@ -77,7 +85,8 @@ resource "github_repository_ruleset" "default_branch_protection" {
   }
 }
 
-# The same rules as default_branch_protection, on a named branch: keep the two rules blocks equal.
+# The same rules as default_branch_protection, on a named branch: keep the two rules blocks equal,
+# except for the number of approvals and the checks of one App, which only the default branch has.
 resource "github_repository_ruleset" "extra_branch_protection" {
   for_each = var.enabled ? var.extra_protected_branches : {}
 
