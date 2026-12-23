@@ -68,7 +68,8 @@ symlink to the root one, so the targets also work from the stack directory.
   gated on `github.event_name == 'pull_request'` never reports on a run fired by `workflow_dispatch`
   (for example a release bump pull request opened with `GITHUB_TOKEN`), so requiring it can leave
   such pull requests unmergeable: say in a comment why each required check always runs, as
-  `repo_adversarial_review_loop` does.
+  `repo_adversarial_review_loop` does. `default_branch_required_app_checks` names checks that one App
+  reports, by its App ID: use it when a workflow must not be able to fake the check.
 - **Rulesets apply to public repositories only** unless `enable_rulesets_on_private` is set: private
   repositories on GitHub Free have no rulesets.
 - **The repository is public.** `actions_variables` holds non-sensitive values only; secrets are

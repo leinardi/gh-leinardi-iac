@@ -412,6 +412,18 @@ variable "default_branch_required_checks" {
   default = []
 }
 
+variable "default_branch_required_approvals" {
+  type        = number
+  default     = 1
+  description = "Approving reviews a pull request to the default branch needs, 0 to rely on its checks (see the github-rulesets module)."
+}
+
+variable "default_branch_required_app_checks" {
+  type        = map(number)
+  default     = {}
+  description = "Checks the default branch requires from one GitHub App only: check name to App ID (see the github-rulesets module)."
+}
+
 variable "extra_protected_branches" {
   type = map(object({
     required_checks = optional(list(string), [])
