@@ -434,3 +434,17 @@ variable "default_branch_bypass_actors" {
     }
   ]
 }
+
+variable "pull_request_target_workflows" {
+  type        = list(string)
+  default     = []
+  description = <<EOT
+Workflow files that may run on pull_request_target and issue_comment, such as the caller of
+leinardi/ai-code-review. A public repository needs an Actions policy for that; on a private one
+nothing is managed. The policy allows these files pull_request, pull_request_target and
+issue_comment, and no other event.
+
+Such a workflow runs with the repository's secrets on pull requests from anyone, so list only files
+that never check out or run what the pull request contains.
+EOT
+}

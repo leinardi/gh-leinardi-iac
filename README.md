@@ -27,6 +27,7 @@ At the moment, this repository manages:
 - Repository templates (used at creation time)
 - Issue labels (authoritative sync)
 - GitHub Actions variables (repository level, additive)
+- Actions policies (which workflows may run on `pull_request_target`)
 - Deployment environments (branch and tag policies, reviewers, wait timer)
 - Repository rulesets
   - default branch protection
@@ -43,9 +44,10 @@ The scope may grow over time as more GitHub features are managed declaratively.
 │   ├── github-repositories/      # Generic module: manages github_repository resources
 │   ├── github-labels/            # Generic module: manages issue labels (authoritative or additive)
 │   ├── github-actions-variables/ # Generic module: manages repo-level Actions variables
+│   ├── github-actions-policies/  # Generic module: manages which events may start which workflows
 │   ├── github-environments/      # Generic module: manages deployment environments and their policies
 │   ├── github-rulesets/          # Generic module: manages rulesets (branch + tag)
-│   └── github-repo-stack/        # Wrapper module: sensible defaults + composes the 5 modules above
+│   └── github-repo-stack/        # Wrapper module: sensible defaults + composes the 6 modules above
 │
 ├── stacks/
 │   └── github-repos/              # Concrete GitHub account configuration
@@ -74,6 +76,7 @@ Contains reusable OpenTofu modules:
   - `github-repositories/`
   - `github-labels/`
   - `github-actions-variables/`
+  - `github-actions-policies/`
   - `github-environments/`
   - `github-rulesets/`
 

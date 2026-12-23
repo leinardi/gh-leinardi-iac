@@ -122,6 +122,16 @@ module "rulesets" {
   depends_on = [time_sleep.after_repo_create]
 }
 
+module "actions_policies" {
+  source = "../github-actions-policies"
+  count  = var.visibility == "public" && length(var.pull_request_target_workflows) > 0 ? 1 : 0
+
+  full_name      = module.repo.full_names[var.repo_name]
+  workflow_paths = var.pull_request_target_workflows
+
+  depends_on = [time_sleep.after_repo_create]
+}
+
 resource "github_workflow_repository_permissions" "this" {
   count = var.actions_can_create_pull_requests == null ? 0 : 1
 

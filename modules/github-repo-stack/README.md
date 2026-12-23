@@ -22,6 +22,7 @@
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
+| <a name="module_actions_policies"></a> [actions\_policies](#module\_actions\_policies) | ../github-actions-policies | n/a |
 | <a name="module_actions_variables"></a> [actions\_variables](#module\_actions\_variables) | ../github-actions-variables | n/a |
 | <a name="module_environments"></a> [environments](#module\_environments) | ../github-environments | n/a |
 | <a name="module_labels"></a> [labels](#module\_labels) | ../github-labels | n/a |
@@ -68,6 +69,7 @@
 | <a name="input_license_template"></a> [license\_template](#input\_license\_template) | n/a | `string` | `"mit"` | no |
 | <a name="input_pages"></a> [pages](#input\_pages) | GitHub Pages site (Settings -> Pages). build\_type "workflow" (the default)<br/>publishes what a GitHub Actions workflow deploys with actions/deploy-pages;<br/>"legacy" publishes the branch given in source. null leaves Pages unmanaged.<br/><br/>    pages = {} | <pre>object({<br/>    build_type = optional(string, "workflow")<br/>    cname      = optional(string)<br/>    source = optional(object({<br/>      branch = string<br/>      path   = optional(string)<br/>    }))<br/>  })</pre> | `null` | no |
 | <a name="input_private_vulnerability_reporting"></a> [private\_vulnerability\_reporting](#input\_private\_vulnerability\_reporting) | Whether people can report a security vulnerability privately (Security -> Advisories -> Report a<br/>vulnerability), the channel SECURITY.md points to. null turns it on for a public repository and<br/>leaves a private one unmanaged (GitHub offers it on public repositories only). | `bool` | `null` | no |
+| <a name="input_pull_request_target_workflows"></a> [pull\_request\_target\_workflows](#input\_pull\_request\_target\_workflows) | Workflow files that may run on pull\_request\_target and issue\_comment, such as the caller of<br/>leinardi/ai-code-review. A public repository needs an Actions policy for that; on a private one<br/>nothing is managed. The policy allows these files pull\_request, pull\_request\_target and<br/>issue\_comment, and no other event.<br/><br/>Such a workflow runs with the repository's secrets on pull requests from anyone, so list only files<br/>that never check out or run what the pull request contains. | `list(string)` | `[]` | no |
 | <a name="input_repo_name"></a> [repo\_name](#input\_repo\_name) | Repository name | `string` | n/a | yes |
 | <a name="input_template"></a> [template](#input\_template) | Optional template used only at creation time. If null, repo is created without template (or imported). | <pre>object({<br/>    owner                = string<br/>    repository           = string<br/>    include_all_branches = optional(bool)<br/>  })</pre> | `null` | no |
 | <a name="input_topics"></a> [topics](#input\_topics) | Extra topics. 'gh-leinardi-iac' is always added. | `list(string)` | `[]` | no |
