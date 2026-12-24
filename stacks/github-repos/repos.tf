@@ -168,7 +168,7 @@ module "repo_cautes" {
   # zensical.toml.
   pages = {}
 
-  # Imported (imports.tf): the repository already exists and is licensed GPL-3.0-or-later. It was
+  # Imported into the state: the repository already exists and is licensed GPL-3.0-or-later. It was
   # leinardi/gst, renamed on the web before the import (the application is renamed Cautes at
   # 1.0.0), and a mirror of gitlab.com/leinardi/gst before that. GitHub redirects the old name, so
   # no repository may ever be created as leinardi/gst again.
@@ -187,7 +187,7 @@ module "repo_cautes" {
   actions_can_create_pull_requests = true
 
   # docs.yaml's deploy job runs in github-pages, which GitHub created when Pages was enabled: only
-  # main may deploy to it (imported in imports.tf).
+  # main may deploy to it (imported into the state).
   environments = {
     "github-pages" = { deployment_branches = ["main"] }
   }
