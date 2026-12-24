@@ -44,6 +44,7 @@
 | <a name="module_repo_kotlin_awtrix_light"></a> [repo\_kotlin\_awtrix\_light](#module\_repo\_kotlin\_awtrix\_light) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_make_common"></a> [repo\_make\_common](#module\_repo\_make\_common) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_monmux"></a> [repo\_monmux](#module\_repo\_monmux) | ../../modules/github-repo-stack | n/a |
+| <a name="module_repo_podokes"></a> [repo\_podokes](#module\_repo\_podokes) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_pointerparity"></a> [repo\_pointerparity](#module\_repo\_pointerparity) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_repo_docs_toolkit"></a> [repo\_repo\_docs\_toolkit](#module\_repo\_repo\_docs\_toolkit) | ../../modules/github-repo-stack | n/a |
 | <a name="module_repo_runhold"></a> [repo\_runhold](#module\_repo\_runhold) | ../../modules/github-repo-stack | n/a |

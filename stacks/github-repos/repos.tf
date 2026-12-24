@@ -610,6 +610,30 @@ module "repo_monmux" {
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
+module "repo_podokes" {
+  source = "../../modules/github-repo-stack"
+
+  repo_name   = "podokes"
+  description = "Measure how fast a drive is, and whether the result can be trusted."
+  topics      = ["benchmark", "disk-benchmark", "storage", "ssd", "fio", "linux", "gtk", "libadwaita", "rust", "flatpak"]
+
+  # Private until everything a stranger sees is ready (podokes docs/internal/roadmap.md, M7 task 1).
+  visibility = "private"
+
+  # Created empty: the existing local history is pushed to it, and brings its GPL-3.0-or-later
+  # license.
+  auto_init        = false
+  license_template = null
+
+  # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job, is `if: always()` and fails
+  # unless each succeeded, so it is the only check to require. It applies once the repository is
+  # public: by then ci.yaml has to run on every pull request (M7 task 1), as it is started by hand
+  # only until then.
+  default_branch_required_checks = ["ci-result"]
+
+  enable_rulesets_on_private = var.enable_rulesets_on_private
+}
+
 module "repo_pointerparity" {
   source = "../../modules/github-repo-stack"
 
