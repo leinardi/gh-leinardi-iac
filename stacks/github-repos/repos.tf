@@ -114,9 +114,13 @@ module "repo_awtrix_controller" {
   repo_name = "awtrix-controller"
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
@@ -146,8 +150,12 @@ module "repo_bitgauge" {
   license_template = null
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. The reviewdog annotation jobs stay outside it.
+  # succeeded, so it is the only check of CI to require. The reviewdog annotation jobs stay outside it.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's release job reads the dhi.io credentials, pushes the tag and publishes the
   # image from this environment. The release is dispatched by hand with no reviewers, so its one
@@ -246,6 +254,10 @@ module "repo_runhold" {
   # that changes only documentation or the web UI skips the heavy work inside the jobs, so both
   # checks still report. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result", "integration"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's release job runs in this environment. The release is dispatched by hand with no
   # reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is the
@@ -416,6 +428,10 @@ module "repo_gotilert" {
   # always reports. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's publishing jobs run in this environment, which an earlier release run created
   # (imported into the state). The release is dispatched by hand with no reviewers, so its one rule
   # is that only main may deploy to it: the workflow's guard job is the first line, this the one a
@@ -501,6 +517,10 @@ module "repo_herdquay" {
   template    = local.default_template
 
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
@@ -627,9 +647,13 @@ module "repo_monmux" {
   }
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
@@ -722,6 +746,10 @@ module "repo_rust_common" {
   # reports on every run. The lint jobs that only run on pull requests are not required.
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml opens its version-bump pull request with GITHUB_TOKEN.
   actions_can_create_pull_requests = true
 
@@ -785,6 +813,10 @@ module "repo_swarm_rootless_docker" {
 
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's release job pushes the tag and the images with the
   # environment's secrets. The release is unattended (daily schedule, no
   # reviewers), so the environment's one rule is that only main may deploy to
@@ -816,6 +848,10 @@ module "repo_swarm_scheduler_exporter" {
   # release also gates on. Both workflows run on every pull request and push to master with no path
   # filter, so both always report.
   default_branch_required_checks = ["ci-result", "integration"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.master_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only master may deploy to it: the workflow's guard job is
