@@ -72,6 +72,13 @@ module "repo_ai_code_review" {
   topics      = ["github-actions", "code-review", "claude", "claude-code", "pull-requests", "reusable-workflows"]
   template    = local.default_template
 
+  homepage_url = "https://leinardi.github.io/ai-code-review/"
+
+  # The docs site: .github/workflows/docs.yaml builds it with Zensical and deploys it with
+  # actions/deploy-pages, so Pages publishes from GitHub Actions. The URL matches site_url in
+  # zensical.toml.
+  pages = {}
+
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
   # succeeded; it runs with `if: always()` on every pull request, push to main and dispatch, so it
   # always reports. The reviewdog jobs are pull_request-only and must not be required.
@@ -83,6 +90,11 @@ module "repo_ai_code_review" {
 
   # For the caller that will make it review its own pull requests.
   pull_request_target_workflows = [".github/workflows/ai-review.yaml"]
+
+  # docs.yaml's deploy job runs in github-pages: only main may deploy to it.
+  environments = {
+    "github-pages" = { deployment_branches = ["main"] }
+  }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
