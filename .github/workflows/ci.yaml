@@ -1,7 +1,7 @@
 name: CI
 
 # The authoritative check (pre-commit-all) runs on every pull request and every push to main; the
-# reviewdog jobs only annotate pull requests. ci-result is the one check a ruleset needs to require.
+# reviewdog jobs only annotate pull requests. ci-result is the one check of CI to require.
 on:
   pull_request:
   push:
@@ -377,7 +377,7 @@ jobs:
           to-ref: ${{ github.event.pull_request.head.sha }}
           python-version: "3.15.3"
 
-  # The one check a ruleset needs to require: GitHub counts a skipped required job as passing, so this
+  # The one check of CI a ruleset needs to require: GitHub counts a skipped required job as passing, so this
   # job runs always and decides. On a pull request every needed job must succeed; on a push or a
   # dispatch conventional-commits is skipped and pre-commit-all must succeed.
   ci-result:
