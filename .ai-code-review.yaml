@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/v1/schema/settings.schema.json
+#
+# How https://github.com/leinardi/ai-code-review reviews the pull requests here. Only the version on
+# main counts. AGENTS.md ("Pull request reviews") says how to work with it.
+
+# gh-leinardi-iac requires the check this reports, so switching it off here blocks every merge.
+approve: true
+
+guidance:
+  - .agents/skills/adversarial-review/SKILL.md
+  - AGENTS.md
+
+instructions:
+  - text: |
+      CI runs the pre-commit gates, so do not report missing evidence that they were run. It runs no
+      tofu plan, which only the owner can: a missing plan is not a finding by itself. Report what in
+      the change would destroy, replace or delete something. In a comment, do not name a repository
+      that the configuration declares as private: point to the file and line instead.
+  - text: |
+      These files are copies from make-common, where a change to them is made and reviewed. Report
+      only an edit that does not come from there, or what would break this repository.
+    paths:
+      - .mk/.mk-common-version
+      - .mk/help.mk
+      - .mk/opentofu.mk
+      - .mk/password.mk
+      - .mk/pre-commit.mk
+      - scripts/bootstrap-mk-common.sh
+
+skip:
+  titles: [WIP]
+
+# herdquay-bot opens the OpenTofu tooling updates.
+allowed-bots: ["dependabot[bot]", "herdquay-bot[bot]"]
+
+related:
+  - repos:
+      - leinardi/ai-code-review
+      - leinardi/gh-reusable-workflows
+      - leinardi/gha-pre-commit-reviewdog-actions
+      - leinardi/make-common
+    why: >-
+      The review workflow and App that the required check comes from, the reusable and composite
+      workflows that CI calls, and the make fragments and license hook used here. Look there when a
+      pin or a call changes, or a ruleset or Actions policy for the review does.
+    clone: on-demand
+  - repos:
+      - leinardi/adversarial-review-loop
+      - leinardi/ai-code-review-sandbox
+      - leinardi/awtrix-controller
+      - leinardi/bitgauge
+      - leinardi/cautes
+      - leinardi/gh-composite-actions
+      - leinardi/gnome-shell-extension-monmux
+      - leinardi/gotilert
+      - leinardi/gtk-rs-skills
+      - leinardi/gx52
+      - leinardi/herdquay
+      - leinardi/monmux
+      - leinardi/repo-docs-toolkit
+      - leinardi/runhold
+      - leinardi/rust-common
+      - leinardi/swarm-device-access
+      - leinardi/swarm-rootless-docker
+      - leinardi/swarm-scheduler-exporter
+    why: >-
+      Managed here with required checks: each name in them has to be a CI job of that repository that
+      reports on every pull request. Look at its workflows when its checks or environments change.
+    clone: on-demand

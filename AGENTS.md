@@ -51,6 +51,7 @@ symlink to the root one, so the targets also work from the stack directory.
 | `.license-headers.conf` | which files carry the MIT license header, read by the `check-license-headers` hook |
 | `.github/workflows/ci.yaml` | `pre-commit-all` and `ci-result` on pull requests and pushes to `main`; the reviewdog jobs and `conventional-commits` on pull requests |
 | `.github/workflows/pre-commit-warmup.yaml` | refreshes the pre-commit cache on `main` when the hook config changes and weekly, pruning older entries |
+| `.github/workflows/ai-review.yaml`, `.ai-code-review.yaml` | ai-code-review on every pull request, and its settings |
 | `.agents/skills/` | project skills; `.claude/skills` is a symlink to it |
 
 ## Conventions
@@ -82,9 +83,9 @@ symlink to the root one, so the targets also work from the stack directory.
   pre-commit hook configured in `.license-headers.conf`, fails on a governed file without it; the
   make-common files and the bootstrap script carry make-common's own header and are exempt.
 - Pin every action and reusable workflow by full commit SHA, with the version in a trailing comment
-  (`@<sha> # vX.Y.Z`); give every workflow a top-level `permissions: contents: read` and widen it
-  only on the job that needs more; pass `${{ }}` expressions into `run:` scripts through `env:`;
-  name workflow files `.yaml`.
+  (`@<sha> # vX.Y.Z`), except `leinardi/ai-code-review`, called at `@v1`; give every workflow a
+  top-level `permissions: contents: read` and widen it only on the job that needs more; pass `${{ }}`
+  expressions into `run:` scripts through `env:`; name workflow files `.yaml`.
 
 ## Generated or vendored: never hand-edit
 
@@ -111,6 +112,29 @@ Run before calling an edit done. `make check` (every hook over every file, the s
 | `.github/workflows/**` | `pre-commit run actionlint --all-files`; reason through each trigger: pull request, push, dispatch, schedule |
 | `.pre-commit-config.yaml`, `Makefile`, `.mk/login.mk` | `make check`, `make help` |
 | `*.md` | `make check` (markdownlint: prose wraps at 100 columns, tables, code and headings exempt) |
+
+## Pull request reviews
+
+[ai-code-review](https://github.com/leinardi/ai-code-review) reviews every pull request with Claude
+(`.github/workflows/ai-review.yaml`, settings in `.ai-code-review.yaml`; the versions on `main`
+count). The App `leinardi-ai-review-public` posts the results. It replaces CodeRabbit: do not comment
+`@coderabbitai` any more.
+
+- **It starts by itself** when a pull request is opened, marked ready or pushed to. Comment `/review`,
+  with nothing else in the comment, to get a review again or after a failed one. Every review uses the
+  maintainer's Claude plan, so push finished work, not every small step.
+- **One comment is the summary**, edited after each round: the result, the open findings and a prompt
+  with all of them. New findings on the diff also get inline comments. Older reviews are hidden.
+- **Check each finding against the code.** Fix it, or answer in its conversation why it does not hold:
+  the next round reads the answer. Conversations about fixed findings are resolved automatically.
+- **The required check `ai-code-review (main)`** is green when nothing blocks the merge, yellow while
+  there is no result, and red for blocking findings or a failed review; its text gives the reason.
+- **Approvals:** the App approves the maintainer's pull requests when nothing blocks them. It never
+  approves those of bots, such as Dependabot, or from forks: they get the comment, the check and,
+  where something blocks, a request for changes, and the maintainer decides. A fork's pull request
+  needs a `/review` from the maintainer for each commit.
+- A push makes the approval outdated, and a pull request has to be up to date with `main`: update it
+  once, right before the merge.
 
 ## Commit messages
 

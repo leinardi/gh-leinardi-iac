@@ -86,7 +86,8 @@ only safe if every module call agrees.
 ### Workflows
 
 - Every action and reusable workflow is pinned by full commit SHA, with the version in a trailing
-  comment that matches the SHA. A tag or branch ref is a finding.
+  comment that matches the SHA. A tag or branch ref is a finding, except `leinardi/ai-code-review`
+  at `@v1`.
 - Top-level `permissions: contents: read`; a job that needs more says so on the job, and no more
   than it uses.
 - No `${{ }}` expression inlined in a `run:` script: it goes through `env:`. An inlined

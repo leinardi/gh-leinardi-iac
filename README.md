@@ -61,6 +61,7 @@ The scope may grow over time as more GitHub features are managed declaratively.
 │       └── versions.tf            # OpenTofu and provider versions
 │
 ├── scripts/                       # `make login`: temporary R2 credentials from Bitwarden
+├── .ai-code-review.yaml           # Settings of the automatic pull request review
 ├── .pre-commit-config.yaml        # Pre-commit checks (fmt, validate, lint, security, commit messages)
 ├── .tflint.hcl                    # TFLint configuration
 ├── AGENTS.md                      # Conventions and commit rules
