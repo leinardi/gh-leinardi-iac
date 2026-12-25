@@ -181,6 +181,15 @@ module "repo_cautes" {
   # (opened with GITHUB_TOKEN, CI dispatched on its branch) gets it too.
   default_branch_required_checks = ["ci-result"]
 
+  # The review of every pull request, from the App leinardi-ai-review-public (6367535) and nobody else.
+  # Apply this once ai-review.yaml and .ai-code-review.yaml, with approve switched on, are on main. It
+  # does not report by itself on the release bump pull request, which GITHUB_TOKEN opens: make release
+  # merges that one as an admin.
+  default_branch_required_app_checks = { "ai-code-review (main)" = 6367535 }
+
+  # The caller of leinardi/ai-code-review.
+  pull_request_target_workflows = [".github/workflows/ai-review.yaml"]
+
   # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
   # the release holds no secret, as the Flathub pull request is opened with the maintainer's own gh
   # login (cautes docs/internal/release.md, "The Flathub pull requests").
