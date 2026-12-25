@@ -28,6 +28,9 @@ that hands a pull request more permissions than it needs.
   token is read-only except for posting review comments and for deleting this repository's older
   pre-commit caches (the warm-up's `actions: write`). Changes are applied locally by the owner,
   after reading the plan.
+- The review workflow (`ai-review.yaml`) is not part of CI: it runs from `main` and never runs a pull
+  request's code. Its job that resolves review threads has `contents: write` and
+  `pull-requests: write`, and holds no secret.
 - No credentials are committed. GitHub access comes from the GitHub CLI login; the state backend
   uses short-lived Cloudflare R2 credentials minted by `make login` from a Bitwarden item, and the
   state itself lives in the R2 bucket, not in Git.

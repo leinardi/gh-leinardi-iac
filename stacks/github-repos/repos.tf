@@ -28,6 +28,16 @@ locals {
     include_all_branches = false
   }
 
+  # The review of every pull request by leinardi/ai-code-review, for a repository that has its caller
+  # (ai-review.yaml) and .ai-code-review.yaml with approve switched on. Apply it only once both are on the
+  # default branch: the check is named after that branch, and only the App leinardi-ai-review-public
+  # (6367535) can report it. It does not report by itself on a pull request that GITHUB_TOKEN opens,
+  # such as a release bump, which is merged with the owner's bypass.
+  ai_review = {
+    workflows     = [".github/workflows/ai-review.yaml"]
+    main_checks   = { "ai-code-review (main)" = 6367535 }
+    master_checks = { "ai-code-review (master)" = 6367535 }
+  }
 }
 
 module "repo_adversarial_review_loop" {
@@ -283,8 +293,12 @@ module "repo_gh_leinardi_iac" {
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
   # succeeded; it runs on every pull request, push to main and dispatch (if: always()), so it is
-  # the only check to require.
+  # the only check of CI to require.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -460,6 +474,10 @@ module "repo_gx52" {
   # (opened with GITHUB_TOKEN, CI dispatched on its branch) gets it too.
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
   # the release holds no secret, as the Flathub pull request is opened with the maintainer's own gh
   # login (gx52 docs/release.md, "The Flathub pull requests").
@@ -567,9 +585,13 @@ module "repo_make_common" {
   template    = local.default_template
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -732,9 +754,13 @@ module "repo_swarm_device_access" {
   pages = {}
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.master_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only master may deploy to it: the workflow's guard job is
