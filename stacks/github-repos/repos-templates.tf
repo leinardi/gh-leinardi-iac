@@ -56,6 +56,15 @@ module "template_default_labels_wipe" {
   authoritative = true
 }
 
+# The review by ai-code-review, see local.ai_review in repos.tf. The template has no ruleset, so
+# nothing requires its check.
+module "template_default_actions_policies" {
+  source = "../../modules/github-actions-policies"
+
+  full_name      = github_repository.default_template.full_name
+  workflow_paths = local.ai_review.workflows
+}
+
 # Private vulnerability reporting, as modules/github-repo-stack sets it for every public repository
 # (see the comment there: the provider has no resource for it yet,
 # integrations/terraform-provider-github#2399 and #2969; replace this once that lands). The

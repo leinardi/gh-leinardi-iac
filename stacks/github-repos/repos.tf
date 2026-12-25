@@ -54,6 +54,10 @@ module "repo_adversarial_review_loop" {
   # one of them would leave every release PR permanently unmergeable.
   default_branch_required_checks = ["test"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml opens its version-bump pull request with GITHUB_TOKEN.
   actions_can_create_pull_requests = true
 
@@ -114,9 +118,13 @@ module "repo_awtrix_controller" {
   repo_name = "awtrix-controller"
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
@@ -146,8 +154,12 @@ module "repo_bitgauge" {
   license_template = null
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. The reviewdog annotation jobs stay outside it.
+  # succeeded, so it is the only check of CI to require. The reviewdog annotation jobs stay outside it.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's release job reads the dhi.io credentials, pushes the tag and publishes the
   # image from this environment. The release is dispatched by hand with no reviewers, so its one
@@ -247,6 +259,10 @@ module "repo_runhold" {
   # checks still report. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result", "integration"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's release job runs in this environment. The release is dispatched by hand with no
   # reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is the
   # first line, this the one a changed workflow on another branch cannot remove.
@@ -278,8 +294,12 @@ module "repo_gh_composite_actions" {
   template    = local.default_template
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require.
+  # succeeded, so it is the only check of CI to require.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -311,9 +331,13 @@ module "repo_gh_reusable_workflows" {
   topics      = ["github-actions", "reusable-workflows", "ci"]
 
   # ci-result (.github/workflows/local-ci.yaml) needs every other local-ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -345,9 +369,13 @@ module "repo_gha_pre_commit_reviewdog_actions" {
   ]
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -400,6 +428,10 @@ module "repo_gnome_shell_extension_monmux" {
   # pull request rather than gate it.
   default_branch_required_checks = ["extension"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
@@ -415,6 +447,10 @@ module "repo_gotilert" {
   # succeeded; it runs with `if: always()` on every pull request, push to main and dispatch, so it
   # always reports. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment, which an earlier release run created
   # (imported into the state). The release is dispatched by hand with no reviewers, so its one rule
@@ -442,6 +478,10 @@ module "repo_gtk_rs_skills" {
   # `if: always()`, so it reports on every run, including the dispatch release.yaml fires at its
   # GITHUB_TOKEN-authored bump PR. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml opens its version-bump pull request with GITHUB_TOKEN.
   actions_can_create_pull_requests = true
@@ -502,6 +542,10 @@ module "repo_herdquay" {
 
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
   # the first line, this the one a changed workflow on another branch cannot remove.
@@ -532,6 +576,9 @@ module "repo_homebrew_tap" {
   # the moment it publishes.
   default_branch_ruleset_enabled = false
 
+  # The review by ai-code-review, see local.ai_review. Without a ruleset nothing requires its check.
+  pull_request_target_workflows = local.ai_review.workflows
+
   # Packaging bugs belong on the repository that produces the cask or formula, not
   # on the tap that only carries the generated file.
   has_issues = false
@@ -555,6 +602,10 @@ module "repo_jdinstaller" {
   description = "An Ansible playbook to automate the setup of a personalized Ubuntu"
   topics      = ["ansible", "ansible-playbook", "ansible-role", "automation", "ubuntu", "davinci-resolve"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.master_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
 
@@ -564,6 +615,10 @@ module "repo_jdinstaller_macos" {
   repo_name   = "JDInstaller-macOS"
   description = "An Ansible playbook to automate the setup of macOS personalizations."
   topics      = ["ansible", "macos", "automation"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.master_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
@@ -627,9 +682,13 @@ module "repo_monmux" {
   }
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job and fails unless each
-  # succeeded, so it is the only check to require. CI runs on every pull request and push to the
+  # succeeded, so it is the only check of CI to require. CI runs on every pull request and push to the
   # default branch with no path filter, so it always reports.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only main may deploy to it: the workflow's guard job is
@@ -697,6 +756,10 @@ module "repo_repo_docs_toolkit" {
   # GITHUB_TOKEN-authored bump PR. The reviewdog jobs are pull_request-only and must not be required.
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml opens its version-bump pull request with GITHUB_TOKEN.
   actions_can_create_pull_requests = true
 
@@ -721,6 +784,10 @@ module "repo_rust_common" {
   # `if: always()` and needs pre-commit-all, conventional-commits, rust and feature-matrix, so it
   # reports on every run. The lint jobs that only run on pull requests are not required.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml opens its version-bump pull request with GITHUB_TOKEN.
   actions_can_create_pull_requests = true
@@ -785,6 +852,10 @@ module "repo_swarm_rootless_docker" {
 
   default_branch_required_checks = ["ci-result"]
 
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
   # release.yaml's release job pushes the tag and the images with the
   # environment's secrets. The release is unattended (daily schedule, no
   # reviewers), so the environment's one rule is that only main may deploy to
@@ -816,6 +887,10 @@ module "repo_swarm_scheduler_exporter" {
   # release also gates on. Both workflows run on every pull request and push to master with no path
   # filter, so both always report.
   default_branch_required_checks = ["ci-result", "integration"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.master_checks
+  pull_request_target_workflows      = local.ai_review.workflows
 
   # release.yaml's publishing jobs run in this environment. The release is dispatched by hand with
   # no reviewers, so its one rule is that only master may deploy to it: the workflow's guard job is
