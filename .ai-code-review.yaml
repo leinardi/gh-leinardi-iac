@@ -57,6 +57,7 @@ related:
       - leinardi/gx52
       - leinardi/herdquay
       - leinardi/monmux
+      - leinardi/podokes
       - leinardi/repo-docs-toolkit
       - leinardi/runhold
       - leinardi/rust-common

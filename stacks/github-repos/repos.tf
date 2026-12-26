@@ -719,19 +719,25 @@ module "repo_podokes" {
   description = "Measure how fast a drive is, and whether the result can be trusted."
   topics      = ["benchmark", "disk-benchmark", "storage", "ssd", "fio", "linux", "gtk", "libadwaita", "rust", "flatpak"]
 
-  # Private until everything a stranger sees is ready (podokes docs/internal/roadmap.md, M7 task 1).
-  visibility = "private"
-
-  # Created empty: the existing local history is pushed to it, and brings its GPL-3.0-or-later
+  # Created empty: the existing local history was pushed to it, and brought its GPL-3.0-or-later
   # license.
   auto_init        = false
   license_template = null
 
   # ci-result (.github/workflows/ci.yaml) needs every other ci.yaml job, is `if: always()` and fails
-  # unless each succeeded, so it is the only check to require. It applies once the repository is
-  # public: by then ci.yaml has to run on every pull request (M7 task 1), as it is started by hand
-  # only until then.
+  # unless each succeeded, so it is the only check of ci.yaml to require. ci.yaml runs on every pull
+  # request and on workflow_dispatch, so the release bump pull request (opened with GITHUB_TOKEN, CI
+  # dispatched on its branch) gets it too. The pull request that brings these triggers is the first
+  # one after the repository is public, and runs them itself.
   default_branch_required_checks = ["ci-result"]
+
+  # The review by ai-code-review, see local.ai_review.
+  default_branch_required_app_checks = local.ai_review.main_checks
+  pull_request_target_workflows      = local.ai_review.workflows
+
+  # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
+  # the release holds no secret (podokes docs/internal/release.md).
+  actions_can_create_pull_requests = true
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
