@@ -828,7 +828,7 @@ module "repo_swarm_device_access" {
   source = "../../modules/github-repo-stack"
 
   repo_name   = "swarm-device-access"
-  description = "Linux daemon that enables GPU, USB, and other /dev device passthrough for Docker Swarm services by injecting cgroup device-allow rules for bind-mounted devices."
+  description = "Give Docker Swarm services access to the GPUs, USB devices and other hardware on your nodes, with a bind mount and a label."
   topics      = ["docker-swarm", "device-passthrough", "cgroups", "ebpf"]
 
   homepage_url = "https://leinardi.github.io/swarm-device-access/"
