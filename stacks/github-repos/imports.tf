@@ -33,3 +33,13 @@ import {
   to = module.repo_gotilert.module.environments.github_repository_environment.this["release"]
   id = "gotilert:release"
 }
+
+# One-off import: podokes's github-pages environment was created by GitHub on the first docs.yaml
+# deploy attempt, with no deployment branch policy: OpenTofu creates the "main" policy.
+#
+# Delete this block once the import has been applied.
+
+import {
+  to = module.repo_podokes.module.environments.github_repository_environment.this["github-pages"]
+  id = "podokes:github-pages"
+}

@@ -716,8 +716,15 @@ module "repo_podokes" {
   source = "../../modules/github-repo-stack"
 
   repo_name   = "podokes"
-  description = "Measure how fast a drive is, and whether the result can be trusted."
+  description = "Find out how fast your drive really is, and whether you can trust the number."
   topics      = ["benchmark", "disk-benchmark", "storage", "ssd", "fio", "linux", "gtk", "libadwaita", "rust", "flatpak"]
+
+  homepage_url = "https://leinardi.github.io/podokes/"
+
+  # The docs site: .github/workflows/docs.yaml builds it with Zensical and deploys it with
+  # actions/deploy-pages, so Pages publishes from GitHub Actions. The URL matches site_url in
+  # zensical.toml.
+  pages = {}
 
   # Created empty: the existing local history was pushed to it, and brought its GPL-3.0-or-later
   # license.
@@ -738,6 +745,12 @@ module "repo_podokes" {
   # release.yaml's version-bump-pr opens the bump pull request with GITHUB_TOKEN. No environment:
   # the release holds no secret (podokes docs/internal/release.md).
   actions_can_create_pull_requests = true
+
+  # docs.yaml's deploy job runs in github-pages, which GitHub created on the first deploy attempt:
+  # only main may deploy to it (imported into the state).
+  environments = {
+    "github-pages" = { deployment_branches = ["main"] }
+  }
 
   enable_rulesets_on_private = var.enable_rulesets_on_private
 }
